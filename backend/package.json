@@ -16,7 +16,9 @@
     "prisma:seed": "prisma db seed",
     "seed": "prisma db seed",
     "ingest": "tsx scripts/ingest.ts",
-    "ingest:prod": "node dist/scripts/ingest.js"
+    "ingest:prod": "node dist/scripts/ingest.js",
+    "test:e2e": "prisma generate && tsc -p e2e && playwright test",
+    "report:e2e": "playwright show-report"
   },
   "dependencies": {
     "@fastify/cors": "^10.0.1",
@@ -29,6 +31,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.18.0",
+    "@playwright/test": "1.66.1",
     "@types/node": "^22.10.7",
     "eslint": "^9.18.0",
     "prettier": "^3.4.2",

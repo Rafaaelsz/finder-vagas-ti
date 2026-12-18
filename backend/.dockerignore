@@ -5,3 +5,6 @@ dist
 config/ingestion-sources.json
 coverage
 *.log
+
+playwright-report
+test-results

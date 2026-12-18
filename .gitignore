@@ -8,3 +8,5 @@ coverage
 *.log
 .next
 frontend/.next
+/backend/playwright-report/
+/backend/test-results/

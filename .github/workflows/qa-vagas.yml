@@ -1,0 +1,41 @@
+name: QA da busca de vagas
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - run: npm ci --prefix backend
+      - run: npm ci --prefix frontend
+      - name: Instalar Chromium e bibliotecas do sistema
+        working-directory: backend
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Iniciar PostgreSQL isolado
+        run: docker compose -f compose.qa.yml up -d --wait
+      - name: Compilar Next.js, aplicar migrations, semear e executar Playwright
+        run: npm run test:e2e --prefix backend
+      - name: Guardar relatório HTML e diagnósticos de falhas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-vagas
+          path: |
+            backend/playwright-report/
+            backend/test-results/
+          retention-days: 14
+      - name: Descartar PostgreSQL de QA
+        if: always()
+        run: docker compose -f compose.qa.yml down

@@ -1,6 +1,42 @@
 # Finder de Vagas de TI
 
-Projeto full stack para busca publica de vagas de tecnologia.
+Projeto full stack para busca pública de vagas de tecnologia.
+
+## Case de QA com Playwright e TypeScript
+
+Quem procura **automação · Remoto · Sênior** pode perder uma oportunidade se a busca ignorar um filtro, mantiver a página anterior ou mostrar zero resultados durante uma queda da API.
+
+O case usa a aplicação real. O servidor Next.js consulta o Fastify e o Prisma lê um PostgreSQL 16 temporário. O [seed de QA](backend/e2e/setup.ts) cria 13 vagas fictícias, incluindo uma encerrada e opções que falham em apenas um dos três filtros. Sem ingestão, mocks ou chamadas a portais de vagas.
+
+| Cenário | O que a suíte confere | Evidência local |
+| --- | --- | --- |
+| [API](backend/e2e/api.pw.ts) | `GET /jobs` com `search=automação`, `workMode=REMOTE` e `seniorityLevel=SENIOR` retorna só o ID esperado e `meta.total=1`. A vaga encerrada aparece ao pedir `status=CLOSED`. | [Consulta e IDs](docs/qa/consulta.json) |
+| [Busca e detalhe](backend/e2e/vagas.pw.ts) | Um cartão leva ao mesmo ID. O detalhe mostra empresa, modalidade, nível, contrato, local, salário, tecnologia, descrição e destino da candidatura. | [Resultado](docs/qa/resultado.png) · [Detalhe móvel](docs/qa/mobile-detalhe.png) |
+| Paginação | Ao selecionar Remoto na página 2, a tela volta à página 1 de 2 com 11 vagas. | URL, contador e cartão |
+| Busca vazia | Automação, Híbrido e Júnior mostram zero vagas e orientação para ajustar os filtros. | [Estado vazio](docs/qa/vazio.png) |
+| API indisponível | Depois de obter um resultado, o teste encerra seu Fastify e recarrega a mesma URL. A tela informa falha de conexão e omite o estado vazio. | [Erro de conexão](docs/qa/indisponivel.png) |
+
+### Rodar o case
+
+Use Node.js 22 ou 24, npm e Docker Compose v2 com suporte a `--wait`. Na raiz, com as portas 3100, 3434 e 55432 livres, execute apenas o Compose de QA. O Compose padrão dispara ingestão externa.
+
+```bash
+npm ci --prefix backend
+npm ci --prefix frontend
+(cd backend && npx playwright install --only-shell chromium)
+docker compose -f compose.qa.yml up -d --wait
+npm run test:e2e --prefix backend
+docker compose -f compose.qa.yml down
+npm run report:e2e --prefix backend
+```
+
+Em Linux sem as bibliotecas do navegador, acrescente `--with-deps` ao comando de instalação do Chromium. O teste compila o Next.js em `frontend/.next`, aplica as migrations, recria os dados de QA e inicia a API local em cada cenário. A fonte Inter vem do pacote local. Para testar a repetição do seed, repita o comando de teste antes de `down`. Cada rodada substitui o relatório anterior.
+
+A suíte cobre **cinco cenários em seis execuções**. O fluxo principal roda também no Chromium com viewport de 390 × 844 e toque emulado. Ficam de fora aparelhos físicos, outros navegadores, candidaturas externas, ingestão, carga e demais combinações de filtros.
+
+O [workflow do GitHub Actions](.github/workflows/qa-vagas.yml) está configurado para guardar o relatório HTML e anexos por 14 dias, com trace em caso de falha. Os exemplos acima vêm de execuções locais.
+
+## Arquitetura
 
 A arquitetura agora esta separada em duas aplicacoes:
 

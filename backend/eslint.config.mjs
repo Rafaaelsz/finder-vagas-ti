@@ -5,7 +5,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    ignores: ['dist/**', 'node_modules/**', 'frontend/.next/**', 'frontend/node_modules/**'],
+    ignores: ['dist/**', 'playwright-report/**', 'test-results/**', 'node_modules/**', 'frontend/.next/**', 'frontend/node_modules/**'],
   },
   {
     rules: {

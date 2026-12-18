@@ -1,0 +1,13 @@
+{
+  "url": "http://127.0.0.1:3434/jobs?search=automa%C3%A7%C3%A3o&workMode=REMOTE&seniorityLevel=SENIOR",
+  "status": 200,
+  "ids": [
+    "cqa0000000000000000000001"
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 10,
+    "total": 1,
+    "totalPages": 1
+  }
+}
